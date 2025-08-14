@@ -1,0 +1,29 @@
+name: Infra Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Setup Azure CLI
+        uses: azure/CLI@v1
+
+      - name: Run infra deploy script
+        env:
+          RG: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          LOCATION: ${{ secrets.LOCATION }}
+          SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/deploy_infra.sh
